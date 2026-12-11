@@ -65,9 +65,15 @@ potato run C:\Windows\System32\cmd.exe /c whoami   # spooler 触发 -> 以 SYSTE
 
 ## 已经踩过的坑（不要重复）
 
-- **`mapFunctions` 被提前设成只读**：上游 `bof_loader.cpp` 在重定位前就 `PAGE_EXECUTE_READ`，
-  任何带导入的 BOF 写回填指针时都会访问违例、打死 agent。
-  修复：先 `PAGE_READWRITE` → `ProcessRelocations()` → 再 `PAGE_EXECUTE_READ`（已提交到主仓库 `15909ed`）。
+- **BOF 段保护（已修，主仓库 `3fe1057`）**：上游把 `mapFunctions` 在重定位前就设成
+  `PAGE_EXECUTE_READ`，并把**所有段**（含 `.data`/`.bss`）统一设成只读执行页 —— 任何 BOF
+  写一次自己的全局变量就会访问违例、把 agent 打死。
+  现在的规则：可执行段 `PAGE_EXECUTE_READWRITE`、数据段 `PAGE_READWRITE`、`mapFunctions` 保持可写。
+- **BOF 回显（未完成）**：`BeaconPrintf` 的 `vsnprintf(NULL,0,…)` 在 msvcrt 旧语义下返回 -1，
+  旧代码据此 `return` 丢掉全部输出；已改成栈缓冲重试，但本地验证里 agent 仍只回
+  `[size][taskId][cmd=50][0x00]`（无正文）。下一步查 `ExecuteProc` 之后的
+  `BofOutputToTask` 路径；在此之前，**BOF 的"执行"可信、"输出"还不完全可信**，
+  排障时优先用 BOF 的副作用（起进程 / 换令牌）而不是它的打印。
 - **`wsprintfA` / 裸 CRT**：见上表，直接把 BOF 打死。
 - **`WINSPOOL$…`**：模块名带 `.drv`，必须动态解析。
 - **`BeaconPrintf` 回显 1 字节/为空**：`beacon_functions.cpp` 里 `ApiWin->vsnprintf(NULL, 0, fmt, args)`
