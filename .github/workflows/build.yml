@@ -1,0 +1,79 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bof:
+    name: build BOFs (x64 + x86)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mingw-w64 (posix threads, x64 + x86)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix \
+            gcc-mingw-w64-i686-posix   g++-mingw-w64-i686-posix \
+            binutils-mingw-w64
+          for t in x86_64-w64-mingw32-gcc i686-w64-mingw32-gcc \
+                   x86_64-w64-mingw32-objdump i686-w64-mingw32-objdump; do
+            printf '%-34s %s\n' "$t" "$(command -v $t || echo MISSING)"
+          done
+
+      - name: Build
+        run: |
+          chmod +x scripts/build.sh
+          ./scripts/build.sh
+
+      - name: Show produced objects
+        run: |
+          ls -l bin/*.o
+          echo '--- imports per object (must all be __imp_*) ---'
+          for f in bin/*.x64.o;  do [ -e "$f" ] && echo "[$f]" && x86_64-w64-mingw32-objdump -t "$f" | awk '/__imp_/{print $NF}' | sort -u; done
+          for f in bin/*.x86.o;  do [ -e "$f" ] && echo "[$f]" && i686-w64-mingw32-objdump   -t "$f" | awk '/__imp_|^_/{print $NF}' | sort -u; done
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: potato-kit-bof
+          path: bin/*.o
+          if-no-files-found: error
+
+  publish:
+    name: publish objects
+    needs: bof
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: potato-kit-bof
+          path: bin
+
+      - name: Make zip
+        run: |
+          ls -l bin
+          (cd bin && zip -9 ../potato-kit-bof.zip ./*.o) || true
+          sha256sum bin/*.o > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # 打 tag（v*）或手动触发时发布到 Releases；普通 push 只留 artifact
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          generate_release_notes: true
+          files: |
+            bin/*.o
+            potato-kit-bof.zip
+            SHA256SUMS.txt
