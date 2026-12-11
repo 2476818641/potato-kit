@@ -1,0 +1,45 @@
+
+D:\Adaptix\potato-kit\bin\potato_tail.x64.o:     file format pe-x86-64
+
+SYMBOL TABLE:
+[  0](sec -2)(fl 0x00)(ty    0)(scl 103) (nx 1) 0x0000000000000000 potato_tail.c
+File 
+[  2](sec  1)(fl 0x00)(ty   20)(scl   3) (nx 1) 0x0000000000000000 SelfTestThread
+AUX tagndx 0 ttlsiz 0x0 lnnos 0 next 0
+[  4](sec  3)(fl 0x00)(ty    0)(scl   3) (nx 0) 0x0000000000000220 g_pipeName
+[  5](sec  1)(fl 0x00)(ty   20)(scl   2) (nx 0) 0x0000000000000081 go
+[  6](sec  2)(fl 0x00)(ty    0)(scl   3) (nx 0) 0x0000000000000000 g_pipe
+[  7](sec  3)(fl 0x00)(ty    0)(scl   3) (nx 0) 0x0000000000000000 g_pipeNameW
+[  8](sec  1)(fl 0x00)(ty    0)(scl   3) (nx 1) 0x0000000000000000 .text
+AUX scnlen 0x5b5 nreloc 74 nlnno 0
+[ 10](sec  2)(fl 0x00)(ty    0)(scl   3) (nx 1) 0x0000000000000000 .data
+AUX scnlen 0x8 nreloc 0 nlnno 0
+[ 12](sec  3)(fl 0x00)(ty    0)(scl   3) (nx 1) 0x0000000000000000 .bss
+AUX scnlen 0x324 nreloc 0 nlnno 0
+[ 14](sec  4)(fl 0x00)(ty    0)(scl   3) (nx 1) 0x0000000000000000 .rdata
+AUX scnlen 0x322 nreloc 0 nlnno 0
+[ 16](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$Sleep
+[ 17](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$CreateFileA
+[ 18](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$WriteFile
+[ 19](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$CloseHandle
+[ 20](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_BeaconDataParse
+[ 21](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_BeaconDataInt
+[ 22](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_BeaconDataExtract
+[ 23](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_BeaconIsAdmin
+[ 24](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_BeaconPrintf
+[ 25](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$GetCurrentProcessId
+[ 26](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$CreateNamedPipeA
+[ 27](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$GetLastError
+[ 28](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$CreateThread
+[ 29](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$LoadLibraryA
+[ 30](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$GetProcAddress
+[ 31](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$ConnectNamedPipe
+[ 32](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_GetModuleHandleA
+[ 33](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_GetProcAddress
+[ 34](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_KERNEL32$GetCurrentProcess
+[ 35](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_ADVAPI32$OpenProcessToken
+[ 36](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_ADVAPI32$DuplicateTokenEx
+[ 37](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_ADVAPI32$CreateProcessWithTokenW
+[ 38](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000000000000000 __imp_BeaconUseToken
+
+
