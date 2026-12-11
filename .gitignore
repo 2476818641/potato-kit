@@ -1,0 +1,6 @@
+bin/*.err
+bin/*.syms
+bin/*.o
+*.o
+__pycache__/
+.venv/
