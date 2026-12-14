@@ -18,6 +18,14 @@ potato-kit/
    └─ test_bof.py              ← 无 C2 也能验证 BOF 能否被加载执行
 ```
 
+## 维护入口
+
+接手先读 [交接记录](docs/HANDOVER.md) 和 [路线图](ROADMAP.md)。上方目录为主要文件示意，版本范围是资料整理目标，不是已验证兼容性声明。`bin/` 还跟踪了 `s.txt`；基线未跟踪 `vendor/` 目录。
+
+- 项目管理：[版本记录](CHANGELOG.md) · [已知问题](docs/KNOWN_ISSUES.md) · [来源与许可](THIRD_PARTY.md)
+- 评审依据：[架构边界](docs/ARCHITECTURE.md) · [验证模板](docs/TEST_POLICY.md)
+- 安全：[初审记录](docs/SECURITY_REVIEW.md) · [私密披露](SECURITY.md) · [CI 工作流](.github/workflows/build.yml)
+
 ## 快速开始
 
 ```bash
