@@ -41,6 +41,8 @@ DECLSPEC_IMPORT HMODULE WINAPI KERNEL32$LoadLibraryA(LPCSTR);
 DECLSPEC_IMPORT FARPROC WINAPI KERNEL32$GetProcAddress(HMODULE, LPCSTR);
 DECLSPEC_IMPORT HANDLE  WINAPI KERNEL32$CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T, LPTHREAD_START_ROUTINE, LPVOID, DWORD, LPDWORD);
 DECLSPEC_IMPORT DWORD   WINAPI KERNEL32$GetLastError(void);
+DECLSPEC_IMPORT DWORD   WINAPI KERNEL32$WaitForSingleObject(HANDLE, DWORD);
+DECLSPEC_IMPORT BOOL    WINAPI KERNEL32$GetExitCodeThread(HANDLE, LPDWORD);
 DECLSPEC_IMPORT void    WINAPI KERNEL32$ExitThread(DWORD);
 DECLSPEC_IMPORT LPWSTR  WINAPI KERNEL32$GetCommandLineW(void);
 DECLSPEC_IMPORT LPSTR   WINAPI KERNEL32$GetCommandLineA(void);
@@ -364,7 +366,18 @@ void go(char* args, int len)
         return;
     }
     BeaconPrintf(CALLBACK_OUTPUT,
-                 "pe_run: ok base=%p size=%lu entry=%p tid=%lu imports_ok=%d imports_bad=%d reloc=%d\n",
+                 "pe_run: ok(v2) base=%p size=%lu entry=%p tid=%lu imports_ok=%d imports_bad=%d reloc=%d\n",
                  base, imageSize, base + entryRva, tid, fixed, failed, delta != 0);
+    /* 诊断：等 1.5 秒看入口线程是「立刻退出」还是「还在跑」——区分没跑起来 vs 卡在里面 */
+    {
+        DWORD wr = KERNEL32$WaitForSingleObject(hThr, 1500);
+        if (wr == WAIT_OBJECT_0) {
+            DWORD code = 0xFFFFFFFF;
+            KERNEL32$GetExitCodeThread(hThr, &code);
+            BeaconPrintf(CALLBACK_OUTPUT, "pe_run: entry thread exited code=0x%lx\n", (unsigned long)code);
+        } else {
+            BeaconPrintf(CALLBACK_OUTPUT, "pe_run: entry thread still running after 1.5s\n");
+        }
+    }
 }
 
