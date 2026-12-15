@@ -2,6 +2,10 @@
 
 ## 未发布
 
+- 新增 **mode 2 EFS-RPC 触发**（命令 `potato efs [cmd]`）：在 BOF 里手写 DCE/RPC 5.0
+  bind + `EfsRpcOpenFileRaw`（efsrpc 接口 `c681d488-…`），走 `\\.\pipe\lsarpc` / `\\.\pipe\efsrpc`。
+  状态：**仅 x64 编译验证，运行未实测**；x86 需 CI 的 i686 工具链。
+- mode 4 预留给 DCOM / RpcSs / WinRM 触发（当前调用会返回明确错误）。
 - `cbca64c`：调整资料分类、历史归档和验证记录规范。
 - 新增交接、来源、审查和披露文档，记录构建与发布权限审查建议，补充编辑约定。本次文档提交不包含配置变更。
 

@@ -24,7 +24,7 @@
 | **SweetPotato** | 组合触发（EFS / Spooler / RogueWinRM / …） | Win7 ~ Win11（按子触发而定） | `SeImpersonate` | `todo`（拆成多个 mode，逐个搬触发） |
 | **JuicyPotato** | RpcSs DCOM + CLSID | Win7 ~ Server 2016（2019 早期部分可用） | `SeImpersonate` | `todo`（需要按 build 选 CLSID 表） |
 | **RoguePotato** | OXID resolver 重定向到自建 RPC | Win10 1809+ / Server 2019 | `SeImpersonate` + 可被目标访问的 RPC 监听 | `todo` |
-| **SharpEfsPotato / EfsPotato** | MS-EFSRPC（`EfsRpcOpenFileRaw` 等） | Win7 ~ Win11 | `SeImpersonate` | `todo` |
+| **SharpEfsPotato / EfsPotato** | MS-EFSRPC（`EfsRpcOpenFileRaw` 等） | Win7 ~ Win11 | `SeImpersonate` | `tail`（mode 2，仅编译验证；未实测） |
 | **LocalPotato** | 本地认证相关，非纯 `SeImpersonate` 路径 | Win10 / Win11 / Server 2019+ | 需区分本地认证场景及 [CVE-2023-21746](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2023-21746) 修补状态 | `todo` |
 | **PrintNotifyPotato** | PrintNotify（spooler 新接口） | Win10 1909+ / Win11 | `SeImpersonate` + Spooler | `todo` |
 | **PetitPotam** | MS-EFSR coerced auth（**非提权本体**，常用于 NTLM relay） | Server 2012+ / Win10+ | 目标可被 coerced | `todo`（归类为 relay 前置，不是本地提权） |
