@@ -12,4 +12,7 @@
 | K07 | P1 | mode 2 EFS-RPC 仅 x64 编译验证，未在目标系统实测（DCE/RPC bind 字段布局、opnum 0 响应码均未验证） | 需要 Windows 测试机 + 具备 SeImpersonate 的账户跑 `potato efs`，记录 `efs: … status=0x…` 与是否有 SYSTEM 令牌 |
 | K08 | P2 | x86 产物未在本机验证（缺 i686 交叉工具链） | CI 构建产物与 `nm` 符号检查 |
 
+| K09 | P1 | mode 1 Spooler：`RpcRemoteFindFirstPrinterChangeNotificationEx` 不是 DLL 导出（winspool.drv 198 个导出 / spoolss.dll 209 个导出里都没有；strings 扫 spoolss/winspool/spoolsv/localspl 也没有这个串）。它是 winspool.lib 里的客户端 RPC 桩（MIDL 生成，走 MS-RPRN），所以 GetProcAddress 永远拿不到 → `potato token` 恒报 exports not found | 用本仓库的 DCE/RPC 骨架实现 MS-RPRN：`\pipe\spoolss`、接口 `12345678-1234-abcd-ef00-01234567cffb` v1.0、RpcOpenPrinter 取 PRINTER_HANDLE + opnum 65 RpcRemoteFindFirstPrinterChangeNotificationEx（[MS-RPRN] 3.1.4.10.4） |
+| K10 | P1 | EFS-RPC 在打全补丁的机器上被系统堵死：lsarpc 的 EfsRpcOpenFileRaw 返回 ACCESS_DENIED（CVE-2021-36942），efsrpc 要求 RPC_C_AUTHN_LEVEL_PKT_PRIVACY（CVE-2021-43893），我们的 bind 是 auth_len=0 | 需要实现 NTLM(SSPI) + RPC auth_trailer（sec_trailer/签名/加密）才能等价上游 EfsPotato 的兼容性 |
+
 关闭时保留 ID，追加日期、处理人、提交或脱敏证据。安全漏洞走[私密渠道](../SECURITY.md)，不得在本表披露细节。
