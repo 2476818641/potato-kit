@@ -2,6 +2,11 @@
 
 ## 未发布
 
+- 本地实测（host_clr 宿主）：GodPotato.x64.exe（上游 GodPotato-NET4.exe，57344 B）已能经 CLR 内存加载并打印 banner/usage；
+  csc 编的 net4 测试 exe 参数传递正确。SweetPotato 上游仓库无 release，需从源码构建。
+
+- 新增 CLR 宿主 BOF `bof/clr_run.c` + `dotnet/ClrRunner`（netstandard2.0）+ axs 命令 `potato asm <name> [args]`：
+  CLRCreateInstance → ICLRMetaHost::GetRuntime(v4.0.30319) → ICLRRuntimeInfo::GetInterface → ICLRRuntimeHost::ExecuteInDefaultAppDomain。
 - 新增 `bof/pe_run.c`（内存加载并运行上游**原生** EXE：映射段/重定位/解析导入/ExitProcess 改桩为 ExitThread/改写 PEB 命令行/调用入口线程）
   与 axs 命令 `potato up <name> [args]`（读 `bin/upstream/<name>.<arch>.exe`）。不支持 .NET/C# 的 EXE。
 - 新增 **mode 2 EFS-RPC 触发**（命令 `potato efs [cmd]`）：在 BOF 里手写 DCE/RPC 5.0
