@@ -605,5 +605,12 @@ void go(char* args, int len)
     KERNEL32$RevertToSelf();
     if (hImp)  KERNEL32$CloseHandle(hImp);
     if (hPrim) KERNEL32$CloseHandle(hPrim);
+    /* mode 0 的 SelfTestThread 还在 BOF 映像里 Sleep(500)；go() 返回后信标会释放 BOF 内存，
+       线程再返回就踩释放掉的代码 → 进程 0xC0000005（实测：selftest 输出完之后 beacon 掉线）。
+       所以必须先等它自己退出再返回。 */
+    if (hSelfThread) {
+        KERNEL32$WaitForSingleObject(hSelfThread, 5000);
+        KERNEL32$CloseHandle(hSelfThread);
+    }
     KERNEL32$CloseHandle(g_pipe);
 }
