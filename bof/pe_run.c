@@ -307,13 +307,19 @@ void go(char* args, int len)
     /* 诊断：把 stdout/stderr 重定向到 %TEMP%\\perun_out.txt，方便看被加载 EXE 的输出 */
     {
         char tmp[260]; DWORD tn = KERNEL32$GetEnvironmentVariableA("TEMP", tmp, sizeof(tmp));
+        BeaconPrintf(CALLBACK_OUTPUT, "pe_run: env TEMP len=%lu\n", (unsigned long)tn);
         if (tn > 0 && tn + 24 < sizeof(tmp)) {
             int k = 0; while (tmp[k]) k++;
             const char* suf = "\\perun_out.txt";
             for (int j = 0; suf[j]; j++) tmp[k++] = suf[j];
             tmp[k] = 0;
-            HANDLE hf = KERNEL32$CreateFileA(tmp, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                            NULL, CREATE_ALWAYS, 0, NULL);
+            typedef HANDLE (WINAPI *pCreateFileA)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+            HMODULE hk32 = KERNEL32$LoadLibraryA("kernel32.dll");
+            pCreateFileA pCf = (pCreateFileA)KERNEL32$GetProcAddress(hk32, "CreateFileA");
+            HANDLE hf = pCf ? pCf(tmp, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                  NULL, CREATE_ALWAYS, 0, NULL) : INVALID_HANDLE_VALUE;
+            BeaconPrintf(CALLBACK_OUTPUT, "pe_run: pCf=%p\n", (void*)pCf);
+            BeaconPrintf(CALLBACK_OUTPUT, "pe_run: TEMP len=%lu path=%s hf=%p err=%lu\n", (unsigned long)tn, tmp, (void*)hf, (unsigned long)KERNEL32$GetLastError());
             if (hf != INVALID_HANDLE_VALUE) {
                 KERNEL32$SetStdHandle(STD_OUTPUT_HANDLE, hf);
                 KERNEL32$SetStdHandle(STD_ERROR_HANDLE, hf);
