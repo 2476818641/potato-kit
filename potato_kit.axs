@@ -98,7 +98,10 @@ _c_up.setPreHook(function (id, cmdline, parsed_json) {
         return;
     }
     var b64 = ax.encode_file("base64", path);
-    var p = ax.bof_pack("bytes,wstr", [b64, args]);
+    // EXE 的 CRT 拿到的 argv[0] 必须是程序名 —— 否则 wmain 里的参数解析会错位
+    var winCmd = name + "." + ax.arch(id) + ".exe";
+    if (args && args.length) winCmd += " " + args;
+    var p = ax.bof_pack("bytes,wstr", [b64, winCmd]);
     var bof = kitDir() + "bin/pe_run." + ax.arch(id) + ".o";
     ax.execute_alias(id, cmdline, 'execute bof "' + bof + '" ' + p, "Task: potato up " + name + " (in-memory)");
 });

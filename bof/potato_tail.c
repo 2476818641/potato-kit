@@ -570,7 +570,7 @@ void go(char* args, int len)
     if (ADVAPI32$OpenProcessToken(KERNEL32$GetCurrentProcess(), TOKEN_DUPLICATE | TOKEN_QUERY, &hImp)) {
         if (ADVAPI32$DuplicateTokenEx(hImp, MAXIMUM_ALLOWED, NULL,
                                       SecurityImpersonation, TokenPrimary, &hPrim)) {
-            if (cmd && cmd[0]) {
+            if (cmd && cmdLen > 2 && cmd[0]) {   /* 空 wstr 时 cmd 可能指向垃圾，必须看长度 */
                 STARTUPINFOW si = { 0 };
                 PROCESS_INFORMATION pi = { 0 };
                 si.cb = sizeof(si);
