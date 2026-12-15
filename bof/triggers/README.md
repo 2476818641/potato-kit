@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 0 | 自检：本进程以当前身份连一次管道 | `TriggerSeImpersonate()` 第一支 | ready |
 | 1 | Spooler（PrintSpoofer）：`RpcRemoteFindFirstPrinterChangeNotificationEx` | 同上 | ready |
-| 2 | **EFS-RPC**（MS-EFSRPC `EfsRpcOpenFileRaw`，EfsPotato 路线） | `TriggerEfs()` | ready（仅编译验证） |
+| 2 | **EFS-RPC**（MS-EFSRPC；opnum 0 `EfsRpcOpenFileRaw`，失败自动试 opnum 1 `EfsRpcEncryptFileSrv`） | `TriggerEfs()` | ready（仅 x64 编译验证；见 [TESTING-WINDOWS](../../docs/TESTING-WINDOWS.md)） |
 | 4 | 变体移植位（DCOM / RpcSs / WinRM） | 同上 | 待填 |
 | 3 | 外部触发：只建管道并阻塞等待，配合独立的 trigger BOF | 同上 | ready |
 
