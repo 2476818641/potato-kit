@@ -4,3 +4,5 @@ bin/*.o
 *.o
 __pycache__/
 .venv/
+
+bin/upstream/*.exe

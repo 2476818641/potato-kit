@@ -2,6 +2,8 @@
 
 ## 未发布
 
+- 新增 `bof/pe_run.c`（内存加载并运行上游**原生** EXE：映射段/重定位/解析导入/ExitProcess 改桩为 ExitThread/改写 PEB 命令行/调用入口线程）
+  与 axs 命令 `potato up <name> [args]`（读 `bin/upstream/<name>.<arch>.exe`）。不支持 .NET/C# 的 EXE。
 - 新增 **mode 2 EFS-RPC 触发**（命令 `potato efs [cmd]`）：在 BOF 里手写 DCE/RPC 5.0
   bind + `EfsRpcOpenFileRaw`（efsrpc 接口 `c681d488-…`），走 `\\.\pipe\lsarpc` / `\\.\pipe\efsrpc`。
   opnum 0 失败时自动再试 opnum 1（`EfsRpcEncryptFileSrv`）。
