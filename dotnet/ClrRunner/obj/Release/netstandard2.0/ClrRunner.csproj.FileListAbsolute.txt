@@ -1,0 +1,9 @@
+D:\Adaptix\potato-kit\dotnet\ClrRunner\bin\Release\netstandard2.0\ClrRunner.deps.json
+D:\Adaptix\potato-kit\dotnet\ClrRunner\bin\Release\netstandard2.0\ClrRunner.dll
+D:\Adaptix\potato-kit\dotnet\ClrRunner\bin\Release\netstandard2.0\ClrRunner.pdb
+D:\Adaptix\potato-kit\dotnet\ClrRunner\obj\Release\netstandard2.0\ClrRunner.csproj.AssemblyReference.cache
+D:\Adaptix\potato-kit\dotnet\ClrRunner\obj\Release\netstandard2.0\ClrRunner.GeneratedMSBuildEditorConfig.editorconfig
+D:\Adaptix\potato-kit\dotnet\ClrRunner\obj\Release\netstandard2.0\ClrRunner.csproj.CoreCompileInputs.cache
+D:\Adaptix\potato-kit\dotnet\ClrRunner\obj\Release\netstandard2.0\ClrRunner.sourcelink.json
+D:\Adaptix\potato-kit\dotnet\ClrRunner\obj\Release\netstandard2.0\ClrRunner.dll
+D:\Adaptix\potato-kit\dotnet\ClrRunner\obj\Release\netstandard2.0\ClrRunner.pdb
