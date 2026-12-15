@@ -413,7 +413,7 @@ void go(char* args, int len)
                 if (mode == 0)
                     BeaconPrintf(ok ? CALLBACK_OUTPUT : CALLBACK_ERROR,
                                  "BeaconUseToken -> %s\n",
-                                 ok ? "SELF (mode 0 自检：拿到的是你自己的令牌，不是 SYSTEM)" : "failed");
+                                 ok ? "SELF (mode 0 selftest: own token, NOT SYSTEM)" : "failed");
                 else
                     BeaconPrintf(ok ? CALLBACK_OUTPUT : CALLBACK_ERROR,
                                  "BeaconUseToken -> %s\n",
